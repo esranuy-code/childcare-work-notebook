@@ -31,6 +31,8 @@
 .travel-layout [hidden]{display:none!important}
 .grant-picker{display:grid;gap:8px;margin:12px 0 16px}.grant-picker button{min-height:46px;text-align:left;padding:9px 13px}.grant-picker button[aria-pressed=true]{background:var(--deep);color:white;border-color:var(--deep)}.grant-section[hidden]{display:none}.grant-section .grant-steps{padding-left:27px}.grant-section .grant-steps li{padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.grant-section .grant-steps li:last-child{border-bottom:0}.grant-section .grant-steps li::marker{color:var(--green);font-weight:800}.grant-count{display:inline-block;color:var(--muted);font-size:.86rem;margin:0 0 6px}
 @media(min-width:620px){.grant-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hero:not(.compact){min-height:135px;padding:22px 28px;gap:7px}.hero:not(.compact) h1{font-size:clamp(1.8rem,4vw,2.65rem)}.guide-source{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#edf6f0;border-color:#d1e4d8}.guide-source p{margin:.25rem 0 0}.guide-source-link{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--deep);color:white;text-decoration:none;font-weight:700}.guide-search{display:block;font-weight:700;margin:12px 0}.guide-search input{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #a6b9b1;border-radius:8px;font:inherit;color:inherit}.guide-filter{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.guide-filter button{padding:7px 11px}.guide-filter button[aria-pressed=true]{background:var(--deep);color:white;border-color:var(--deep)}.guide-results{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}.guide-results li{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:10px;align-items:start;padding:11px 12px;border:1px solid var(--line);border-radius:8px}.guide-results h3,.guide-results p{margin:0}.guide-results h3{font-size:1rem}.guide-page{padding:4px 8px;border-radius:5px;background:#edf5ef;color:var(--deep);font-size:.85rem;font-weight:700}.guide-frame{display:block;width:100%;height:65vh;margin-top:12px;border:1px solid var(--line);border-radius:8px}.guide-file{max-width:100%;margin:8px 0}.guide-file-status{margin-left:8px;overflow-wrap:anywhere}
+@media(max-width:430px){.hero:not(.compact){min-height:112px;padding:16px 18px}.hero:not(.compact) h1{font-size:1.8rem}.guide-filter button{min-height:40px}}
 </style>
 <meta name="theme-color" content="#103a34">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -116,9 +118,10 @@ function home(){
   ['budget','예산 관리','추경·본예산별 담당사업 예산 · 재원 · 가내시 비교','2027 본예산 '+(sum(compare,'req2027')/100000).toFixed(1)+'억원 · 확인 필요 '+checkCount+'건'],
   ['pay','부모급여 및 양육수당','부모급여 · 가정양육수당 업무','급여 지급 계산기'],
   ['haengbok','행복e음','메뉴 코드 · 해외체류 지급정지 · 인적변동 정비',''],
-  ['childcare','보육통합정보시스템','준비 중','']
+  ['childcare','보육통합정보시스템','준비 중',''],
+  ['guide','보육사업안내','업무별 지침 찾기 · PDF 열기','2026년 교육부 지침']
  ];
- return hero('보육 업무 수첩','포천시 교육정책과 · 보육 업무')+'<nav class="tiles" aria-label="업무 선택">'+tiles.map(([key,title,desc,meta])=>'<a class="tile" href="#'+key+'"><span class="tile-icon">'+svg(key)+'</span><h2>'+title+'</h2><p>'+desc+'</p>'+(meta?'<strong>'+meta+'</strong>':'')+'</a>').join('')+'</nav>';
+ return hero('보육 업무 수첩','포천시 교육정책과 · 보육 업무')+'<nav class="tiles" aria-label="업무 선택">'+tiles.map(([key,title,desc,meta])=>'<a class="tile" href="#'+key+'"><span class="tile-icon">'+svg(key==='guide'?'book':key)+'</span><h2>'+title+'</h2><p>'+desc+'</p>'+(meta?'<strong>'+meta+'</strong>':'')+'</a>').join('')+'</nav>';
 }
 const funded=row=>funding.every(({key})=>present(row[key]));
 function project(row,previous){
@@ -555,9 +558,76 @@ function haengbok(active='haengbok'){
  const suspension=table(['급여','지급정지 시작월','재지원 시작월'],suspensionRows,'system-rules','해외체류 지급정지 기간');
  app.innerHTML=heading+panel('중지·정지',table(['구분','대상','적용 시점','재책정'],ruleRows,'system-rules','행복e음 중지·정지 기준'))+panel('해외체류 지급정지 기간',suspension)+maintenance;
 }
+const guideSource='https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=312&boardSeq=105027&lev=0';
+const guideTopics=[
+ ['인가·위탁','국공립어린이집 위탁',19,'위탁체 선정, 재위탁, 심사'],
+ ['인가·위탁','인가 절차',25,'신규 인가, 변경 인가, 인가 신청'],
+ ['인가·위탁','정원·설치 기준',36,'면적, 보육실, 공동놀이실, 시설 기준'],
+ ['인가·위탁','놀이터 기준',43,'옥외놀이터, 대체놀이터, 인근놀이터, 거리'],
+ ['운영·점검','운영 일반원칙',62,'입소 우선순위, 입소대기, 외국인 아동, 반 편성'],
+ ['운영·점검','수입·지출과 필요경비',86,'회계, 보육료 수납, 특별활동'],
+ ['운영·점검','건강·급식·위생',100,'투약, 급식, 위생 점검'],
+ ['운영·점검','안전관리',114,'CCTV, 영상정보, 안전사고, 통학차량'],
+ ['운영·점검','지도·점검',128,'시정명령, 행정처분, 보조금 반환, 현지 확인'],
+ ['보육교직원','임면 보고와 결격 확인',174,'채용, 해임, 임면, 대체교사, 결격사유'],
+ ['보육교직원','배치 기준',201,'원장, 보육교사, 교사 대 아동 비율'],
+ ['급여·지원','누리과정',262,'3~5세반, 담당교사, 신청'],
+ ['급여·지원','보육료 신청·선정',276,'신청권자, 자격, 외국인 입소, 서비스 변경'],
+ ['급여·지원','보육료 지원',290,'0~5세, 기본보육, 연장보육, 보육료 해외체류'],
+ ['급여·지원','가정양육수당',318,'신청, 지급, 국외체류, 해외체류, 지급정지, 재책정'],
+ ['급여·지원','어린이집별 지원',328,'인건비, 기관보육료, 연장보육료, 국공립 지원'],
+ ['급여·지원','0세반 교사 대 아동 비율 개선',380,'0세반, 개선 지원금'],
+ ['급여·지원','차량운영비·환경개선',385,'차량운영비, 교재교구비, 환경개선'],
+ ['급여·지원','급식위생관리지원금',441,'급식위생, 지원 요건']
+];
+let guidePdfUrl=null;
+function releaseGuidePdf(){
+ if(guidePdfUrl)URL.revokeObjectURL(guidePdfUrl);
+ guidePdfUrl=null;
+}
+function guide(){
+ const groups=['전체',...new Set(guideTopics.map(topic=>topic[0]))];
+ let selected='전체';
+ const source='<section class="panel guide-source"><div><h2>2026년 보육사업안내</h2><p class="muted">교육부 2026. 1. 30. 수정본 · 본문 쪽수 기준</p></div><a class="guide-source-link" href="'+esc(guideSource)+'" target="_blank" rel="noopener noreferrer">교육부 원문 열기</a></section>';
+ const index=panel('업무별 지침 찾기','<label class="guide-search" for="guide-query">검색<input id="guide-query" type="search" placeholder="예: 입소 우선순위, CCTV, 양육수당"></label><div id="guide-filter" class="guide-filter" role="group" aria-label="업무 분류">'+groups.map((group,i)=>'<button type="button" data-guide-group="'+i+'" aria-pressed="'+(i===0)+'">'+esc(group)+'</button>').join('')+'</div><p id="guide-result-count" class="fine" role="status"></p><ul class="guide-results" id="guide-results"></ul><p id="guide-empty" class="empty" hidden>검색 결과가 없습니다. 다른 검색어 또는 분류를 선택하세요.</p>');
+ const pdf=panel('PDF 파일 열기','<p class="muted">내려받은 지침 PDF가 있으면 이 화면에서 열 수 있습니다.</p><input id="guide-file" class="guide-file" type="file" accept="application/pdf,.pdf" aria-label="보육사업안내 PDF 선택"><span id="guide-file-status" class="guide-file-status fine" role="status"></span><div id="guide-document"></div>');
+ app.innerHTML=back+hero('보육사업안내','업무 키워드로 교육부 지침의 해당 쪽을 찾으세요.',true)+source+index+pdf;
+ const query=document.getElementById('guide-query'), list=document.getElementById('guide-results');
+ const normalize=value=>value.toLowerCase().replace(/[\s·.,-]/g,'');
+ function render(){
+  const terms=query.value.trim().split(/\s+/).map(normalize).filter(Boolean);
+  const matches=guideTopics.filter(([group,title,page,keywords])=>(selected==='전체'||group===selected)&&terms.every(term=>normalize(group+title+keywords).includes(term)));
+  list.innerHTML=matches.map(([group,title,page,keywords])=>'<li><div><h3>'+esc(title)+'</h3><p class="fine">'+esc(keywords)+'</p></div><span class="guide-page">본문 '+page+'쪽</span></li>').join('');
+  document.getElementById('guide-result-count').textContent=matches.length+'개 항목';
+  document.getElementById('guide-empty').hidden=matches.length>0;
+ }
+ query.addEventListener('input',render);
+ const filters=Array.from(document.querySelectorAll('[data-guide-group]'));
+ for(const button of filters)button.addEventListener('click',()=>{
+  selected=groups[Number(button.dataset.guideGroup)];
+  for(const filter of filters)filter.setAttribute('aria-pressed',String(filter===button));
+  render();
+ });
+ document.getElementById('guide-file').addEventListener('change',event=>{
+  const file=event.target.files[0], container=document.getElementById('guide-document'), status=document.getElementById('guide-file-status');
+  container.replaceChildren();
+  releaseGuidePdf();
+  status.textContent='';
+  if(!file)return;
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='PDF 파일을 선택하세요.';event.target.value='';return;}
+  guidePdfUrl=URL.createObjectURL(file.slice(0,file.size,'application/pdf'));
+  const frame=document.createElement('iframe');
+  frame.className='guide-frame';frame.title='선택한 보육사업안내 PDF';frame.src=guidePdfUrl;
+  container.appendChild(frame);status.textContent=file.name;
+ });
+ render();
+}
+window.addEventListener('pagehide',releaseGuidePdf);
 function navigate(){
  const view=location.hash.slice(1);
+ if(view!=='guide')releaseGuidePdf();
  if(view==='budget')budget();
+ else if(view==='guide')guide();
  else if(view==='pay')pay();
  else if(view==='haengbok'||view==='system')haengbok();
  else if(view==='haengbok-guidance'||view==='haengbok-grants'||view==='haengbok-travel')haengbok(view);
@@ -579,6 +649,5 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
 }
 
 </script>
-<script src="./bo-yuk-guide.js"></script>
 </body>
 </html>
