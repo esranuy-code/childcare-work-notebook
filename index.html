@@ -568,6 +568,7 @@ const guideTopics=[
  ['인가·위탁','놀이터 기준',43,'옥외놀이터, 대체놀이터, 인근놀이터, 거리'],
   ['운영·점검','운영 일반원칙',62,'입소 우선순위, 입소대기, 외국인 아동, 반 편성'],
   ['운영·점검','연령별 반편성의 예외','63~65','상위연령, 하위연령, 1·2월생, 0세아, 취학유예, 장애아, 발달차이','guide-age-placement'],
+  ['운영·점검','연령혼합 반편성','66·203','혼합반, 정원, 탄력편성, 교사 대 아동비율, 연장보육, 농어촌','guide-mixed-placement'],
  ['운영·점검','수입·지출과 필요경비',86,'회계, 보육료 수납, 특별활동'],
  ['운영·점검','건강·급식·위생',100,'투약, 급식, 위생 점검'],
  ['운영·점검','안전관리',114,'CCTV, 영상정보, 안전사고, 통학차량'],
@@ -577,6 +578,7 @@ const guideTopics=[
  ['급여·지원','누리과정',262,'3~5세반, 담당교사, 신청'],
  ['급여·지원','보육료 신청·선정',276,'신청권자, 자격, 외국인 입소, 서비스 변경'],
  ['급여·지원','보육료 지원',290,'0~5세, 기본보육, 연장보육, 보육료 해외체류'],
+  ['급여·지원','출석인정 특례','290~293','결석, 증빙서류, 인정기간, 입퇴소, 보육료, 미세먼지, 현장학습','guide-attendance'],
  ['급여·지원','가정양육수당',318,'신청, 지급, 국외체류, 해외체류, 지급정지, 재책정'],
  ['급여·지원','어린이집별 지원',328,'인건비, 기관보육료, 연장보육료, 국공립 지원'],
  ['급여·지원','0세반 교사 대 아동 비율 개선',380,'0세반, 개선 지원금'],
@@ -594,7 +596,7 @@ function guide(){
  const source='<section class="panel guide-source"><div><h2>2026년 보육사업안내</h2><p class="muted">교육부 2026. 1. 30. 수정본 · 본문 쪽수 기준</p></div><a class="guide-source-link" href="'+esc(guideSource)+'" target="_blank" rel="noopener noreferrer">교육부 원문 열기</a></section>';
  const index=panel('업무별 지침 찾기','<label class="guide-search" for="guide-query">검색<input id="guide-query" type="search" placeholder="예: 입소 우선순위, CCTV, 양육수당"></label><div id="guide-filter" class="guide-filter" role="group" aria-label="업무 분류">'+groups.map((group,i)=>'<button type="button" data-guide-group="'+i+'" aria-pressed="'+(i===0)+'">'+esc(group)+'</button>').join('')+'</div><p id="guide-result-count" class="fine" role="status"></p><ul class="guide-results" id="guide-results"></ul><p id="guide-empty" class="empty" hidden>검색 결과가 없습니다. 다른 검색어 또는 분류를 선택하세요.</p>');
  const pdf=panel('PDF 파일 열기','<p class="muted">내려받은 지침 PDF가 있으면 이 화면에서 열 수 있습니다.</p><input id="guide-file" class="guide-file" type="file" accept="application/pdf,.pdf" aria-label="보육사업안내 PDF 선택"><span id="guide-file-status" class="guide-file-status fine" role="status"></span><div id="guide-document"></div>');
- const favorite='<section class="panel guide-source age-feature"><div><p class="fine">자주 찾는 지침 · 본문 63~65쪽</p><h2>연령별 반편성의 예외</h2></div><a class="guide-source-link" href="#guide-age-placement">기준 및 생년월일 확인</a></section>';
+ const favorite=panel('자주 찾는 지침','<ul class="guide-results">'+guideTopics.filter(topic=>topic[4]).map(([,title,page,,route])=>'<li><h3><a class="back" href="#'+route+'">'+esc(title)+'</a></h3><span class="guide-page">본문 '+page+'쪽</span></li>').join('')+'</ul>');
  app.innerHTML=back+hero('보육사업안내','업무 키워드로 교육부 지침의 해당 쪽을 찾으세요.',true)+source+favorite+index+pdf;
  const query=document.getElementById('guide-query'), list=document.getElementById('guide-results');
  const normalize=value=>value.toLowerCase().replace(/[\s·.,-]/g,'');
@@ -650,9 +652,9 @@ function placementOptions(birth,asOf,facts){
  return {age,upper,lower};
 }
 function placementGuide(){
- const card=(title,description,requirement='보호자 신청 필요')=>'<article class="age-card"><h3>'+title+'</h3><p>'+description+'</p><strong class="age-requirement">'+requirement+'</strong></article>';
- const upper=panel('상위연령 반편성','<div class="age-grid">'+card('1·2월생','부득이한 사유가 있으면 전년도 1월 1일~12월 31일 출생아 반으로 편성을 검토할 수 있습니다.')+card('0세반 아동','2025년생 0세반 아동은 만 12개월이 되는 달의 다음 달부터 2024년생 1세반으로 편성할 수 있습니다. '+placementRatio)+'</div>');
- const lower=panel('하위연령 반편성','<div class="age-grid">'+card('취학유예아동','2019년생은 5세반 편성이 가능합니다. 입학연기신청서 접수증 또는 취학유예통지서를 확인합니다.')+card('장애아','장애 정도에 맞는 반을 검토합니다. 하위반 편성 시 보호자와 협의하고 시·군·구 담당자가 확인합니다.','보호자 의사 확인·협의 및 시·군·구 확인')+card('희망아동','발달 차이로 부득이하거나 해외 장기체류 후 한국어 의사소통이 어려워 적절한 보육이 곤란한 경우, 익년도 출생아 반을 검토합니다. 해외체류 사유는 증빙이 필요합니다.')+'</div>');
+ const card=(title,items,requirement='보호자 신청 필요')=>'<article class="age-card"><h3>'+title+'</h3><ul class="age-result-list">'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><strong class="age-requirement">'+requirement+'</strong></article>';
+ const upper=panel('상위연령 반편성','<div class="age-grid">'+card('1·2월생',['발달 차이 등 부득이한 사유가 있는 경우 적용','전년도 1월 1일~12월 31일 출생아 반에 편성 가능'])+card('0세반 아동',['2025년생 0세반 재원 아동','만 12개월이 되는 달부터 신청 가능','만 12개월이 되는 달의 다음 달부터 2024년생 1세반 편성 가능','교사 대 아동비율 최대 1:5','탄력편성 및 0세아만으로 1세반 구성 금지'])+'</div>');
+ const lower=panel('하위연령 반편성','<div class="age-grid">'+card('취학유예아동',['2019년생 취학유예아동은 5세반 편성 가능','입학연기신청서 접수증 또는 취학유예통지서 확인'])+card('장애아',['장애 정도에 맞는 반으로 편성 가능','하위연령반 편성 시 보호자 협의 및 시·군·구 담당자 확인'],'보호자 의사 확인·협의 및 시·군·구 확인')+card('희망아동',['발달 차이 등 부득이한 사유가 있는 경우 적용','해외 장기체류 후 한국어 의사소통이 어려운 경우 체류 증빙 확인','익년도 1월 1일~12월 31일 출생아 반에 편성 가능'])+'</div>');
  const form=panel('생년월일로 확인하기','<form id="placement-form" novalidate><div class="age-fields"><label>생년월일<input id="placement-birth" type="date" required></label><label>편성 기준일<input id="placement-as-of" type="date" min="'+placementFirst+'" max="'+placementLast+'" required></label></div><fieldset class="age-options"><legend>확인된 사유가 있으면 선택</legend><label><input id="placement-defer" type="checkbox">취학유예 확인서류 있음</label><label><input id="placement-disability" type="checkbox">장애아에 해당</label><label><input id="placement-development" type="checkbox">발달 차이 또는 해외 장기체류 후 의사소통 곤란</label></fieldset><button class="change-primary" type="submit">반편성 기준 확인</button><p class="travel-change-error" id="placement-error" role="alert"></p></form><div id="placement-result" aria-live="polite" tabindex="-1"></div>');
  const notice=panel('어린이집에 안내할 사항','<ul class="age-result-list"><li>보호자 신청서를 원장이 받아 관할 시·군·구 담당부서에 즉시 제출하도록 안내하세요. 장애아 하위반은 보호자 협의와 담당자 확인이 필요합니다.</li><li>하위연령반 편성은 반당 1명 기준을 확인하세요.</li><li>'+placementRatio+' 2027년도에는 1세반 과정이 반복될 수 있습니다. 1·2월생 예외는 별도 검토합니다.</li><li><strong>'+placementFee+'</strong></li></ul><p class="fine">교육부 2026년 보육사업안내 본문 63~65쪽, 서식 II-1</p>');
  app.innerHTML='<a class="back" href="#guide">← 보육사업안내</a>'+hero('연령별 반편성의 예외','2026년 보육사업안내 본문 63~65쪽',true)+form+upper+lower+notice;
@@ -676,6 +678,71 @@ function placementGuide(){
   result.focus();
  });
 }
+function guideReferenceTable(title,columns,rows){
+ return table(columns,rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join(''),'',title);
+}
+function guideReferencePage(title,pages,sections){
+ app.innerHTML='<a class="back" href="#guide">← 보육사업안내</a>'+hero(title,'2026년 보육사업안내 본문 '+pages+'쪽',true)+sections.join('');
+}
+function mixedPlacementGuide(){
+ const basic=guideReferenceTable('기본보육 혼합 조합',['조합','원칙','교사 대 아동비율'],[
+  ['0세반 + 1세반','가능','1:3'],['1세반 + 2세반','가능','1:5'],['0세반 + 2세반','불가','—'],
+  ['2세반 이하 + 3세반 이상','원칙상 불가','승인 예외 확인'],['3세반 + 4세반 이상','가능','1:15']
+ ]);
+ const flexible=guideReferenceTable('기본보육 탄력편성',['반','기본 정원','추가 인원'],[
+  ['0세반','3명','불가'],['1세반','5명','1명'],['2세반','7명','2명'],['3세반','15명','3명'],['4세 이상','20명','3명']
+ ]);
+ const extended=guideReferenceTable('연장보육 정원',['반 유형','기본 정원','추가 인원'],[
+  ['영아반','5명','2명'],['유아반','15명','5명'],['장애아 포함반 또는 0세반 단독','3명','불가'],
+  ['0세반 아동 포함 영아반 · 시설당 1개반','3명','2명'],['0세반 아동 포함 영아반 · 그 외','5명','2명']
+ ]);
+ const rural=guideReferenceTable('농어촌 특례 정원',['시간','0세','1세','2세','3세','4세 이상'],[
+  ['기본보육','4명','7명','9명','19명','24명'],['연장보육','영아반 7명 · 0세 포함 시 5명','영아반 7명','영아반 7명','유아반 20명','유아반 20명']
+ ]);
+ guideReferencePage('연령혼합 반편성','66·203',[
+  panel('기본보육 · 연령 조합','<p>혼합반은 낮은 연령의 교사 대 아동비율 적용</p>'+basic+
+   '<ul class="age-result-list"><li>지역 내 여유 정원 부족, 형제 동반 입소 등 불가피한 사유 확인</li><li>시·군·구 사전 승인 후 2세반과 3세반 혼합 가능. 가정어린이집은 2세반과 유아반(방과후 포함) 혼합 검토 가능</li><li>어린이집은 해당 보호자 의견을 수렴하고, 시·군·구는 반대 의사가 없음을 확인</li><li>승인신청서는 상·하위연령반 편성신청서 준용</li></ul>'),
+  panel('기본보육 · 탄력편성',flexible+'<ul class="age-result-list"><li>신학기 기존 아동 승급 또는 퇴소 후 반 통폐합으로 정원을 초과한 경우 검토</li><li>시설 총정원과 시·도 세부기준 준수. 같은 연령의 초과 인원 합계는 해당 연령의 교사 1명당 아동 수 미만</li><li>도서·벽지·농어촌 특례 적용 시 추가 탄력편성 불가</li></ul>'),
+  panel('연장보육',extended+'<ul class="age-result-list"><li>영아반과 유아반을 구분하는 것이 원칙. 예외 혼합반은 불가피한 사유, 예산 범위, 시·군·구 사전 승인 및 보호자 의견 수렴 확인</li><li>취학유예 장애아(6세 이상)와 0세반 아동은 같은 반에 편성 불가</li><li>장애아·0세반 아동이 퇴소하거나 반을 옮겨 해당 아동이 없어지면 그 달을 포함해 2개월 내에 일반 정원으로 재편성</li><li>탄력편성 아동은 보육일지로 관리</li></ul>'),
+  panel('농어촌 특례',rural+'<p>특례 정원을 적용한 반에 별도의 초과보육 기준을 중복 적용할 수 없습니다.</p>')
+ ]);
+}
+const attendanceCases=[
+ ['아동 본인','질병·부상','결석 시작일~치료기간 또는 퇴원일 · 최대 90일','진단서, 의사소견서, 입원확인서, 처방전, 약제비 영수증 등','1'],
+ ['아동 본인','보건소 감염병 모니터링','보건소가 지정한 기간','관할 보건소의 대상자 확인서 · 기간 명시','7'],
+ ['아동 본인','입양','20일 · 휴무 토요일·공휴일 제외','입양 사실 증빙','a'],
+ ['아동 본인','발열·호흡기 증상','증상이 있는 기간','출석인정요청서 · 서식 자유','b'],
+ ['가족','부모 출산','출산일 전후 포함 · 최대 90일','출생신고 전 출생증명서, 신고 후 주민등록등본','2'],
+ ['가족','부모·형제·자매 결혼','1일 · 휴무 토요일·공휴일 제외','결혼 사실 증빙','6'],
+ ['가족','부모·조부모·외조부모 사망','5일 · 휴무 토요일·공휴일 제외','사망 사실 증빙','6'],
+ ['가족','증조부모·외증조부모, 형제·자매 및 배우자 사망','3일 · 휴무 토요일·공휴일 제외','사망 사실 증빙','6'],
+ ['가족','부모의 형제·자매 및 그 배우자 사망','3일 · 휴무 토요일·공휴일 제외','사망 사실 증빙','6'],
+ ['가족','부모 입원','결석 시작일~퇴원일 · 최대 60일','의사소견서, 진단서, 입원확인서 등','8'],
+ ['환경·기타','고농도 미세먼지','해당일 1일','별도 서류 없음 · 09:00 전 사전 연락, 지자체 측정자료 확인','4'],
+ ['환경·기타','자연재해·재난 등','지자체장이 인정한 기간','별도 서류 없음 · 시·군·구의 예외 인정 시 시·도 협의','5'],
+ ['환경·기타','원장 허가 현장학습·가정학습 등','연 누적 최대 30일','해당 활동 증빙 · 서식 자유','9']
+];
+function attendanceGuide(){
+ const support=guideReferenceTable('계속 재원아 출석일수별 지원',['월 출석일수','월 부모보육료 지원율'],[['0일','미지원'],['1~5일','25%'],['6~10일','50%'],['11일 이상','100%']]);
+ const filters=['전체','아동 본인','가족','환경·기타'];
+ const picker='<div class="guide-filter" role="group" aria-label="출석인정 사유 분류">'+filters.map((label,i)=>'<button type="button" data-attendance-group="'+i+'" aria-pressed="'+(i===0)+'">'+esc(label)+'</button>').join('')+'</div><div id="attendance-cases" aria-live="polite"></div>';
+ guideReferencePage('출석인정 특례','290~293',[
+  panel('보육료 산정','<ul class="age-result-list"><li>입·퇴소월은 일할 계산. 원칙상 해당 월 1일 이상 출석 필요</li><li>입소월은 입소일부터 월말까지, 퇴소월은 월초부터 퇴소일까지 산정</li><li>입·퇴소일로부터 3일 이내에 시스템 입력(공휴일 제외)</li><li>0~23개월 아동은 출석일수와 관계없이 지원. 입·퇴소월은 기관 일할 지급과 보호자 차액 정산 구분</li></ul>'+support),
+  panel('사유별 인정기간·증빙서류',picker),
+  panel('처리 절차','<ol class="age-result-list"><li><strong>보호자</strong> · 결석 시작일을 포함해 3일 이내에 결석 사유와 출석인정 신청 의사를 알리고, 등원 가능한 날에 증빙 제출</li><li><strong>어린이집</strong> · 보육통합정보시스템에서 출석인정 결석 사유를 선택하고, 증빙은 원내 5년 보관</li><li><strong>시·군·구</strong> · 신청과 시스템 처리 내역이 불일치하는 건을 사후 점검</li></ol><p class="fine">별도 제외 기준이 없으면 휴무 토요일·공휴일도 인정기간에 포함됩니다. 미세먼지 기준은 인근 측정소 PM10 81㎍/㎥ 또는 PM2.5 36㎍/㎥ 이상이 1시간 이상 지속된 경우입니다.</p>')
+ ]);
+ const buttons=Array.from(app.querySelectorAll('[data-attendance-group]'));
+ const output=document.getElementById('attendance-cases');
+ function render(index){
+  const cases=index===0?attendanceCases:attendanceCases.filter(row=>row[0]===filters[index]);
+  output.innerHTML=guideReferenceTable('출석인정 특례 사유',['구분','사유','인정기간','증빙·확인사항','코드'],cases);
+ }
+ for(const button of buttons)button.addEventListener('click',()=>{
+  for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+  render(Number(button.dataset.attendanceGroup));
+ });
+ render(0);
+}
 window.addEventListener('pagehide',releaseGuidePdf);
 function navigate(){
  const view=location.hash.slice(1);
@@ -683,6 +750,8 @@ function navigate(){
  if(view==='budget')budget();
  else if(view==='guide')guide();
  else if(view==='guide-age-placement')placementGuide();
+ else if(view==='guide-mixed-placement')mixedPlacementGuide();
+ else if(view==='guide-attendance')attendanceGuide();
  else if(view==='pay')pay();
  else if(view==='haengbok'||view==='system')haengbok();
  else if(view==='haengbok-guidance'||view==='haengbok-grants'||view==='haengbok-travel')haengbok(view);
